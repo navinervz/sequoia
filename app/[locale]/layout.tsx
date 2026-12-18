@@ -35,8 +35,11 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     ...(site.phone ? { telephone: site.phone } : {}),
   };
   return (
-    <html lang={t.lang} dir={t.dir}>
-      <body className="antialiased">
+    <html lang={t.lang} dir={t.dir} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js')" }} />
+      </head>
+      <body>
         {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>

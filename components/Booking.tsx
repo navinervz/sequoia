@@ -5,7 +5,7 @@ import type { Dict } from '@/content/en';
 import type { Audience } from '@/lib/dict';
 import { site } from '@/content/site';
 import { getAttribution, newId, postJSON } from '@/lib/track';
-import { Paint } from './Paint';
+import { ArrowRight, UploadSimple } from './Icons';
 import Select from './Select';
 
 type State = 'idle' | 'sending' | 'sent' | 'error';
@@ -65,15 +65,14 @@ export default function Booking({ t, audience }: { t: Dict; audience: Audience }
     } catch { setUpload('error'); }
   }
 
-  const field = 'field-pill max-w-full';
+  const field = 'field max-w-full';
 
   return (
-    <section id="book" className="ground-navy relative scroll-mt-4 overflow-hidden px-5 py-24 text-sand md:px-10 md:py-32 lg:px-14 lg:py-36">
-      <Paint preset="booking" />
+    <section id="book" className="relative scroll-mt-4 bg-navy-deep px-5 py-24 text-sand md:px-10 md:py-32 lg:px-14 lg:py-40">
       <div className="relative mx-auto max-w-[1600px]">
         {state !== 'sent' ? (
           <form onSubmit={submit} noValidate className="max-w-[1180px]">
-            <div className="text-[clamp(1.65rem,3.6vw,3rem)] font-light leading-[1.9] tracking-[-0.01em] rtl:tracking-normal">
+            <div className="text-[clamp(1.7rem,3.7vw,3.1rem)] font-[420] leading-[1.75] tracking-[-0.022em] rtl:font-[500] rtl:leading-[2] rtl:tracking-normal">
               <span>{g.s1} </span>
               <Select name="project" label={b.projectLabel} options={g.options} value={project} onChange={setProject} />
               <span> {g.in} </span>
@@ -86,28 +85,30 @@ export default function Booking({ t, audience }: { t: Dict; audience: Audience }
             </div>
             <input type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
             <div className="mt-10 flex flex-col gap-5 md:mt-14 md:flex-row md:items-center md:gap-8">
-              <button type="submit" disabled={state === 'sending'} className="btn-light self-start !px-8 !py-5 !text-lg disabled:opacity-70">
+              <button type="submit" disabled={state === 'sending'} className="btn btn-light min-h-[3.75rem] self-start px-8 text-[17px]">
                 {state === 'sending' ? b.sending : g.button}
+                <span className="btn-arrow"><ArrowRight size={20} aria-hidden="true" /></span>
               </button>
-              <p id="bk-help" role={invalid || state === 'error' ? 'alert' : undefined} className={`max-w-[34rem] text-base leading-relaxed ${invalid || state === 'error' ? 'text-[#F0B79A]' : 'text-mist'}`}>
+              <p id="bk-help" role={invalid || state === 'error' ? 'alert' : undefined} className={`max-w-[34rem] text-base leading-relaxed ${invalid || state === 'error' ? 'text-[#eba98a]' : 'text-mist'}`}>
                 {invalid ? b.invalid : state === 'error' ? b.error : b.helper}
               </p>
             </div>
           </form>
         ) : (
           <div className="flex max-w-[900px] flex-col gap-6" role="status">
-            <h2 className="text-[clamp(2rem,4.4vw,3.6rem)] font-light leading-tight">{b.thanksA} <span className="font-medium text-gold">{b.thanksB}</span></h2>
+            <h2 className="display text-[clamp(2.2rem,4.6vw,3.8rem)]">{b.thanksA} <span className="text-gold">{b.thanksB}</span></h2>
             <p className="text-lg leading-relaxed text-mist">{b.thanksSub}</p>
             <div className="flex flex-wrap items-center gap-4">
               {upload === 'done' ? (
-                <span className="glass-dark rounded-full px-6 py-4">{b.uploaded}</span>
+                <span className="rounded-[2px] bg-navy px-5 py-4">{b.uploaded}</span>
               ) : (
-                <label className="btn cursor-pointer rounded-full border border-dashed border-sand/40 px-7 py-4 text-base hover:border-gold focus-within:outline-2 focus-within:outline-gold">
+                <label className="btn btn-line cursor-pointer focus-within:outline-2 focus-within:outline-gold">
+                  <UploadSimple size={19} aria-hidden="true" />
                   {upload === 'sending' ? b.sending : b.addFiles}
                   <input type="file" multiple accept="image/*,application/pdf,.dwg,.dxf" className="sr-only" onChange={(e) => sendFiles(e.target.files)} />
                 </label>
               )}
-              <button type="button" onClick={() => { setState('idle'); setUpload('none'); }} className="text-base text-mist underline underline-offset-4 hover:text-sand">{b.restart}</button>
+              <button type="button" onClick={() => { setState('idle'); setUpload('none'); }} className="link text-base text-mist hover:text-sand">{b.restart}</button>
             </div>
           </div>
         )}

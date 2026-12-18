@@ -5,7 +5,8 @@ import gsap from 'gsap';
 import type { Dict } from '@/content/en';
 import type { Audience } from '@/lib/dict';
 import { media, site } from '@/content/site';
-import { Media, Paint } from './Paint';
+import { Media } from './Paint';
+import { ArrowLeft, ArrowRight, Check, Phone } from './Icons';
 import { haptic } from '@/lib/haptic';
 
 type Phase = 'doors' | 'opening' | 'open' | 'closing';
@@ -27,7 +28,7 @@ export default function Hero({ t, active, onActive }: { t: Dict; active: Audienc
     if (!d || !h) return null;
     const inner = (d.firstElementChild as HTMLElement) ?? d;
     const r = inner.getBoundingClientRect(), hr = h.getBoundingClientRect();
-    return { top: r.top - hr.top, left: r.left - hr.left, width: r.width, height: r.height, radius: parseFloat(getComputedStyle(inner).borderTopLeftRadius) || 32 };
+    return { top: r.top - hr.top, left: r.left - hr.left, width: r.width, height: r.height, radius: parseFloat(getComputedStyle(inner).borderTopLeftRadius) || 2 };
   };
   const insetFor = (rect: Rect, el: HTMLElement) => {
     const w = el.offsetWidth, h = el.offsetHeight;
@@ -59,7 +60,7 @@ export default function Hero({ t, active, onActive }: { t: Dict; active: Audienc
     const tl = gsap.timeline({ onComplete: done });
     tl.to(el.querySelectorAll('[data-reveal]'), { autoAlpha: 0, y: 16, duration: 0.3, stagger: 0.03, ease: 'power2.in' })
       .to(el, { clipPath: insetFor(rect, el), duration: 0.9, ease: 'expo.inOut' }, 0.1)
-      .to(doorsLayer.current, { autoAlpha: 1, scale: 1, filter: 'blur(0px)', duration: 0.9, ease: 'expo.out' }, 0.4);
+      .to(doorsLayer.current, { autoAlpha: 1, scale: 1, duration: 0.9, ease: 'expo.out' }, 0.4);
   }, [active, onActive]);
 
   // Opening animation: the chosen door grows into its world.
@@ -72,8 +73,8 @@ export default function Hero({ t, active, onActive }: { t: Dict; active: Audienc
       gsap.set(el.querySelectorAll('[data-reveal]'), { autoAlpha: 0, y: 36 });
       const tl = gsap.timeline({ onComplete: () => { gsap.set(el, { clearProps: 'clipPath' }); setPhase('open'); el.querySelector<HTMLElement>('[data-back]')?.focus({ preventScroll: true }); } });
       tl.to(el, { clipPath: FULL, duration: 1.15, ease: 'expo.inOut' })
-        .to(doorsLayer.current, { autoAlpha: 0.2, scale: 0.94, filter: 'blur(6px)', duration: 1, ease: 'expo.inOut' }, 0)
-        .fromTo(el.querySelectorAll('[data-media] img'), { scale: 1.18 }, { scale: 1, duration: 1.6, ease: 'expo.out' }, 0)
+        .to(doorsLayer.current, { autoAlpha: 0.25, scale: 0.97, duration: 1, ease: 'expo.inOut' }, 0)
+        .fromTo(el.querySelectorAll('[data-media] img'), { scale: 1.12 }, { scale: 1, duration: 1.6, ease: 'expo.out' }, 0)
         .to(el.querySelectorAll('[data-reveal]'), { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08, ease: 'expo.out' }, 0.6);
     });
     return () => ctx.revert();
@@ -90,30 +91,31 @@ export default function Hero({ t, active, onActive }: { t: Dict; active: Audienc
 
   return (
     <section ref={hero} className="relative grid" aria-label={t.doors.title}>
-      <header className={`absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-5 py-5 md:px-10 lg:px-14 ${onDark ? 'text-sand' : 'text-navy'} transition-colors duration-500`}>
-        <a href="./" className="text-base font-semibold tracking-[0.22em] md:text-lg" aria-label={site.name}>SEQUOIA</a>
-        <nav className="flex items-center gap-5 text-sm md:gap-7 md:text-[15px]">
-          <a href={`../${t.nav.otherLang}/`} lang={t.nav.otherLang} className={`underline-offset-4 hover:underline ${t.nav.otherLang === 'fa' ? 'font-[family-name:var(--font-fa)]' : 'font-[family-name:var(--font-sans)]'}`}>{t.nav.other}</a>
-          {site.phone ? <a href={`tel:${site.phone}`} className="underline-offset-4 hover:underline"><span className="sr-only">{t.nav.call} </span><span dir="ltr">{site.phoneDisplay}</span></a> : null}
+      <header className={`absolute inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-4 px-5 md:h-20 md:px-10 lg:px-14 ${onDark ? 'text-sand' : 'text-navy'} transition-colors duration-500`}>
+        <a href="./" className="wordmark text-[15px] md:text-[17px]" aria-label={site.name}>SEQUOIA</a>
+        <nav className="flex items-center gap-6 text-sm md:gap-8 md:text-[15px]">
+          <a href={`../${t.nav.otherLang}/`} lang={t.nav.otherLang} className={`link link-plain ${t.nav.otherLang === 'fa' ? 'font-[family-name:var(--font-fa)]' : 'font-[family-name:var(--font-sans)]'}`}>{t.nav.other}</a>
+          {site.phone ? (
+            <a href={`tel:${site.phone}`} className="link link-plain num">
+              <Phone size={17} aria-hidden="true" className="max-sm:hidden" />
+              <span className="sr-only">{t.nav.call} </span><span dir="ltr" className="font-[family-name:var(--font-sans)]">{site.phoneDisplay}</span>
+            </a>
+          ) : null}
         </nav>
       </header>
 
       {/* Doors */}
       <div
         ref={doorsLayer}
-        className={`flex min-h-[100dvh] flex-col [grid-area:1/1] ${doorsHidden ? 'invisible absolute inset-x-0 top-0' : 'relative'}`}
+        className={`flex min-h-[100dvh] flex-col bg-navy-deep text-sand [grid-area:1/1] ${doorsHidden ? 'invisible absolute inset-x-0 top-0' : 'relative'}`}
         aria-hidden={doorsHidden || undefined}
         inert={doorsHidden || undefined}
       >
-        <div className="ground-navy relative flex min-h-[clamp(150px,24dvh,240px)] items-end px-5 pb-6 pt-24 text-sand md:px-10 md:pb-8 lg:px-14">
+        <div className="flex items-end px-5 pb-7 pt-24 md:px-10 md:pb-9 md:pt-32 lg:px-14">
           <h1 className="sr-only">{t.meta.title}</h1>
-          <p className="relative z-10 text-[clamp(1.75rem,3.4vw,2.9rem)] font-light leading-tight tracking-[-0.015em] rtl:tracking-normal">{t.doors.title}</p>
-          <svg aria-hidden="true" viewBox="0 0 1440 60" preserveAspectRatio="none" className="absolute inset-x-0 top-full h-10 w-full md:h-14">
-            <defs><filter id="bandEdge" x="-5%" y="-50%" width="110%" height="200%"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.3" numOctaves={2} seed={4} /><feDisplacementMap in="SourceGraphic" scale={22} /></filter></defs>
-            <g filter="url(#bandEdge)"><path d="M-20 -10 H1460 V22 L-20 40Z" fill="#1F2A44" /><path d="M-20 34 L1460 18 V30 L-20 48Z" fill="#C6A75E" opacity=".5" /></g>
-          </svg>
+          <p className="display text-[clamp(2.1rem,4.6vw,4.2rem)]">{t.doors.title}</p>
         </div>
-        <div className="doors flex flex-1 flex-col gap-4 px-5 pb-5 pt-12 md:gap-5 lg:flex-row md:px-10 md:pb-10 md:pt-16 lg:px-14 lg:pb-12">
+        <div className="doors flex flex-1 flex-col gap-3 px-5 pb-5 md:gap-4 lg:flex-row md:px-10 md:pb-10 lg:px-14 lg:pb-14">
           {(['owner', 'builder'] as Audience[]).map((a) => {
             const d = t.doors[a];
             const dark = a === 'builder';
@@ -124,19 +126,22 @@ export default function Hero({ t, active, onActive }: { t: Dict; active: Audienc
                 type="button"
                 onClick={() => open(a)}
                 aria-label={d.aria}
-                className="door neu group relative flex min-h-[230px] flex-1 basis-0 rounded-[34px] p-2 text-start md:min-h-[300px] lg:min-h-[380px] md:rounded-[48px] md:p-2.5"
+                className="door group relative flex min-h-[260px] flex-1 basis-0 text-start md:min-h-[320px] lg:min-h-[400px]"
               >
-                <span className="relative block h-full w-full overflow-hidden rounded-[28px] md:rounded-[40px]">
-                  <Media slot={media[a === 'owner' ? 'doorOwner' : 'doorBuilder']} dark={dark} className="transition-transform duration-[1.6s] ease-[var(--ease-soft)] group-hover:scale-[1.06]" />
-                  <span aria-hidden="true" className={`absolute inset-0 ${dark ? 'bg-[linear-gradient(180deg,rgb(31_42_68/0.15)_0%,rgb(31_42_68/0.25)_45%,rgb(20_27_46/0.85)_100%)]' : 'bg-[linear-gradient(180deg,rgb(31_42_68/0)_40%,rgb(31_42_68/0.35)_100%)]'}`} />
-                  <span className={`absolute inset-x-3 bottom-3 flex items-center justify-between gap-4 rounded-[22px] px-5 py-4 md:inset-x-4 md:bottom-4 md:rounded-[28px] md:px-7 md:py-5 ${dark ? 'glass-dark !bg-[rgb(20_27_46/0.55)] text-sand' : 'glass !bg-white/75 text-navy'}`}>
+                <span className="relative flex h-full w-full flex-col overflow-hidden rounded-[2px]">
+                  <span className="relative block flex-1 overflow-hidden">
+                    <Media slot={media[a === 'owner' ? 'doorOwner' : 'doorBuilder']} dark={dark} className="door-img transition-transform duration-[1.4s] ease-[var(--ease-out)] group-hover:scale-[1.04]" />
+                  </span>
+                  <span className={`flex items-center justify-between gap-4 px-5 py-4 md:px-7 md:py-5 ${dark ? 'bg-navy text-sand shadow-[inset_0_1px_0_var(--color-gold)]' : 'bg-sand text-navy'}`}>
                     <span className="flex min-w-0 flex-col gap-1">
-                      <span className="text-xl font-medium leading-tight md:text-[26px]">{d.label}</span>
-                      <span className="text-sm opacity-80 md:text-[15px]">{d.sub}</span>
+                      <span className="text-[19px] font-semibold leading-tight tracking-[-0.015em] rtl:tracking-normal md:text-[24px]">{d.label}</span>
+                      <span className={`text-sm md:text-[15px] ${dark ? 'text-mist' : 'text-ink'}`}>{d.sub}</span>
                     </span>
-                    <span className="flex shrink-0 items-center gap-2 text-sm font-semibold md:text-[15px]">
-                      {t.doors.enter}
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" className="transition-transform duration-500 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    <span className="flex shrink-0 items-center gap-3 text-sm font-semibold md:text-[15px]">
+                      <span className="max-sm:sr-only">{t.doors.enter}</span>
+                      <span className={`flex h-11 w-11 items-center justify-center rounded-[2px] transition-colors duration-500 md:h-12 md:w-12 ${dark ? 'bg-gold text-navy-deep' : 'bg-navy text-sand group-hover:bg-gold group-hover:text-navy-deep'}`}>
+                        <ArrowRight size={20} aria-hidden="true" className="transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-0.5 rtl:-scale-x-100" />
+                      </span>
                     </span>
                   </span>
                 </span>
@@ -158,10 +163,10 @@ export default function Hero({ t, active, onActive }: { t: Dict; active: Audienc
   );
 }
 
-function BackButton({ label, onBack, dark }: { label: string; onBack: () => void; dark?: boolean }) {
+function BackButton({ label, onBack }: { label: string; onBack: () => void }) {
   return (
-    <button type="button" data-back data-reveal onClick={onBack} className={`btn-glass !gap-2 !px-5 !py-3 !text-sm ${dark ? 'text-sand lg:self-end' : 'text-navy !bg-white/30 !border-white/60'}`}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" className="rtl:-scale-x-100"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+    <button type="button" data-back data-reveal onClick={onBack} className="link link-plain text-[15px] font-medium">
+      <ArrowLeft size={18} aria-hidden="true" className="rtl:-scale-x-100" />
       {label}
     </button>
   );
@@ -170,27 +175,28 @@ function BackButton({ label, onBack, dark }: { label: string; onBack: () => void
 function OwnerWorld({ t, onBack }: { t: Dict; onBack: () => void }) {
   const o = t.owner;
   return (
-    <div className="ground-sand relative overflow-hidden text-navy md:min-h-[100dvh]">
-      <Paint preset="ownerWorld" />
-      <div className="relative mx-auto grid max-w-[1600px] md:min-h-[100dvh] grid-cols-1 content-start gap-6 px-5 pb-10 pt-24 md:gap-8 md:px-10 md:pt-28 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:content-stretch lg:gap-x-12 lg:gap-y-0 lg:px-14 lg:pb-14">
+    <div className="relative bg-paper text-navy md:min-h-[100dvh]">
+      <div className="relative mx-auto grid max-w-[1600px] grid-cols-1 content-start gap-6 px-5 pb-10 pt-20 md:min-h-[100dvh] md:gap-8 md:px-10 md:pt-24 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:content-stretch lg:gap-x-14 lg:gap-y-0 lg:px-14 lg:pb-14">
         <div className="lg:col-span-5 lg:row-start-1"><BackButton label={o.back} onBack={onBack} /></div>
-        <figure data-reveal data-media className="relative m-0 aspect-[4/3] overflow-hidden rounded-[28px] shadow-[0_30px_60px_rgb(31_42_68/0.22)] max-md:-mx-5 max-md:aspect-[4/5] max-md:rounded-none max-md:shadow-none md:aspect-[16/10] lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:aspect-auto lg:min-h-[520px]">
-          <Media slot={media.worldOwner} />
-          <figcaption className="glass !bg-white/75 absolute bottom-4 start-4 max-md:bottom-20 rounded-[20px] px-5 py-3.5 text-sm leading-snug md:bottom-6 md:start-6">{o.caption}<br /><span className="opacity-75">{o.captionSub}</span></figcaption>
+        <figure data-reveal className="m-0 flex flex-col gap-3 max-md:-mx-5 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+          <div data-media className="relative aspect-[4/5] overflow-hidden rounded-[2px] max-md:rounded-none md:aspect-[16/10] lg:aspect-auto lg:min-h-[560px] lg:flex-1">
+            <Media slot={media.worldOwner} />
+          </div>
+          <figcaption className="flex flex-wrap gap-x-3 text-sm text-ink max-md:hidden"><span className="font-medium text-navy">{o.caption}</span><span>{o.captionSub}</span></figcaption>
         </figure>
-        <div className="flex flex-col justify-between gap-10 lg:col-span-5 lg:row-start-2 lg:pt-10 max-md:relative max-md:z-10 max-md:-mx-5 max-md:-mt-16 max-md:rounded-t-[34px] max-md:bg-sand max-md:px-5 max-md:pt-9 max-md:shadow-[0_-24px_40px_-24px_rgb(31_42_68/0.4)]">
-          <div className="flex flex-col gap-6 md:gap-7">
-            <h2 data-reveal className="text-[clamp(2.4rem,5vw,4.3rem)] font-light leading-[1.04] tracking-[-0.02em] rtl:leading-[1.35] rtl:tracking-normal">
-              {o.h1a} <span className="font-semibold">{o.h1b}</span>
+        <div className="flex flex-col justify-between gap-10 lg:col-span-5 lg:row-start-2 lg:pt-12 max-md:relative max-md:z-10 max-md:-mx-5 max-md:-mt-14 max-md:rounded-t-[6px] max-md:bg-paper max-md:px-5 max-md:pt-8">
+          <div className="flex flex-col gap-6 md:gap-8">
+            <h2 data-reveal className="display text-[clamp(2.5rem,5.2vw,4.6rem)]">
+              {o.h1a} <span className="font-[650] rtl:font-[800]">{o.h1b}</span>
             </h2>
             <p data-reveal className="max-w-[30rem] text-[17px] leading-relaxed text-ink md:text-lg">{o.sub}</p>
-            <div data-reveal className="flex flex-wrap gap-3 md:gap-4">
-              <a href="#book" className="btn-primary">{o.cta}<span className="btn-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span></a>
-              <a href="#compare" className="btn-soft">{o.cta2}</a>
+            <div data-reveal className="flex flex-wrap items-center gap-x-7 gap-y-4">
+              <a href="#book" className="btn btn-dark">{o.cta}<span className="btn-arrow"><ArrowRight size={18} aria-hidden="true" /></span></a>
+              <a href="#compare" className="link text-[15px] font-medium">{o.cta2}</a>
             </div>
           </div>
-          <ul data-reveal className="flex flex-wrap gap-2.5 text-sm">
-            {o.proofs.map((p) => <li key={p} className="glass rounded-full px-4 py-2.5">{p}</li>)}
+          <ul data-reveal className="flex flex-wrap gap-x-6 gap-y-3 border-t border-sand-line pt-5 text-[15px]">
+            {o.proofs.map((p) => <li key={p} className="flex items-center gap-2"><Check size={16} weight="bold" aria-hidden="true" className="text-gold-deep" />{p}</li>)}
           </ul>
         </div>
       </div>
@@ -201,26 +207,27 @@ function OwnerWorld({ t, onBack }: { t: Dict; onBack: () => void }) {
 function BuilderWorld({ t, onBack }: { t: Dict; onBack: () => void }) {
   const b = t.builder;
   return (
-    <div className="ground-navy relative overflow-hidden text-sand md:min-h-[100dvh]">
-      <Paint preset="builderWorld" />
-      <div className="relative mx-auto grid max-w-[1600px] md:min-h-[100dvh] grid-cols-1 content-start gap-6 px-5 pb-10 pt-24 md:gap-8 md:px-10 md:pt-28 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:content-stretch lg:gap-x-12 lg:gap-y-0 lg:px-14 lg:pb-14">
-        <div className="flex lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:justify-end"><BackButton label={b.back} onBack={onBack} dark /></div>
-        <figure data-reveal data-media className="relative m-0 aspect-[4/3] overflow-hidden rounded-[28px] border border-gold/45 max-md:-mx-5 max-md:aspect-[4/5] max-md:rounded-none max-md:border-0 md:aspect-[16/10] lg:col-span-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:aspect-auto lg:min-h-[520px]">
-          <Media slot={media.worldBuilder} dark />
-          <figcaption className="absolute bottom-4 start-4 max-md:bottom-20 border border-gold/30 bg-navy/85 text-sand backdrop-blur-md rounded-[20px] px-5 py-3.5 text-sm leading-snug md:bottom-6 md:start-6">{b.caption}<br /><span className="opacity-75">{b.captionSub}</span></figcaption>
+    <div className="relative bg-navy-deep text-sand md:min-h-[100dvh]">
+      <div className="relative mx-auto grid max-w-[1600px] grid-cols-1 content-start gap-6 px-5 pb-10 pt-20 md:min-h-[100dvh] md:gap-8 md:px-10 md:pt-24 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:content-stretch lg:gap-x-14 lg:gap-y-0 lg:px-14 lg:pb-14">
+        <div className="flex lg:col-span-6 lg:col-start-7 lg:row-start-1"><BackButton label={b.back} onBack={onBack} /></div>
+        <figure data-reveal className="m-0 flex flex-col gap-3 max-md:-mx-5 lg:col-span-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          <div data-media className="relative aspect-[4/5] overflow-hidden rounded-[2px] max-md:rounded-none md:aspect-[16/10] lg:aspect-auto lg:min-h-[560px] lg:flex-1">
+            <Media slot={media.worldBuilder} dark />
+          </div>
+          <figcaption className="flex flex-wrap gap-x-3 text-sm text-mist max-md:hidden"><span className="font-medium text-sand">{b.caption}</span><span>{b.captionSub}</span></figcaption>
         </figure>
-        <div className="flex flex-col justify-end gap-6 md:gap-7 lg:col-span-6 lg:col-start-7 lg:row-start-2 lg:pt-10 max-md:relative max-md:z-10 max-md:-mx-5 max-md:-mt-16 max-md:rounded-t-[34px] max-md:bg-navy max-md:px-5 max-md:pt-9 max-md:shadow-[0_-24px_40px_-24px_rgb(0_0_0/0.5)]">
-          <h2 data-reveal className="text-[clamp(2.2rem,4.4vw,3.9rem)] font-light leading-[1.05] tracking-[-0.02em] rtl:leading-[1.35] rtl:tracking-normal">
-            {b.h1a} <span className="gold-text font-semibold">{b.h1b}</span> {b.h1c}
+        <div className="flex flex-col justify-end gap-7 md:gap-9 lg:col-span-6 lg:col-start-7 lg:row-start-2 lg:pt-12 max-md:relative max-md:z-10 max-md:-mx-5 max-md:-mt-14 max-md:rounded-t-[6px] max-md:bg-navy-deep max-md:px-5 max-md:pt-8">
+          <h2 data-reveal className="display text-[clamp(2.3rem,4.6vw,4.1rem)]">
+            {b.h1a} <span className="text-gold">{b.h1b}</span> {b.h1c}
           </h2>
-          <ul data-reveal className="glass-dark grid grid-cols-1 gap-3 rounded-[24px] px-6 py-5 text-[15px] leading-snug sm:grid-cols-2 sm:gap-x-6">
+          <ul data-reveal className="grid grid-cols-1 gap-x-8 border-t border-navy-line text-[15px] sm:grid-cols-2">
             {b.points.map((p) => (
-              <li key={p} className="flex items-start gap-2.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6A75E" strokeWidth="2" aria-hidden="true" className="mt-0.5 shrink-0"><path d="M5 12l5 5 9-10" /></svg>{p}</li>
+              <li key={p} className="flex items-start gap-3 border-b border-navy-line py-3.5"><Check size={16} weight="bold" aria-hidden="true" className="mt-0.5 shrink-0 text-gold" />{p}</li>
             ))}
           </ul>
-          <div data-reveal className="flex flex-wrap gap-3 md:gap-4">
-            <a href="#book" className="btn-gold">{b.cta}<span className="btn-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span></a>
-            <a href="#compare" className="btn-glass text-sand">{b.cta2}</a>
+          <div data-reveal className="flex flex-wrap items-center gap-x-7 gap-y-4">
+            <a href="#book" className="btn btn-gold">{b.cta}<span className="btn-arrow"><ArrowRight size={18} aria-hidden="true" /></span></a>
+            <a href="#compare" className="link text-[15px] font-medium">{b.cta2}</a>
           </div>
         </div>
       </div>

@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { haptic } from '@/lib/haptic';
+import { CaretDown, Check } from './Icons';
 
-/** Soft glass listbox that replaces the native <select>. Keyboard: arrows, Home/End, Enter/Space, Escape, type-ahead. */
+/** Custom listbox that replaces the native <select>. Keyboard: arrows, Home/End, Enter/Space, Escape, type-ahead. */
 export default function Select({
   name, label, options, value, onChange, className = '',
 }: { name: string; label: string; options: string[]; value: string; onChange: (v: string) => void; className?: string }) {
@@ -56,11 +57,11 @@ export default function Select({
         aria-label={`${label}: ${value}`}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setOpen(true); } }}
-        className="field-pill group inline-flex max-w-full items-center gap-3 pe-4 md:gap-4 md:pe-5"
+        className="field group inline-flex max-w-full items-center gap-2 md:gap-3"
       >
         <span className="truncate">{value}</span>
-        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold/15 transition-transform duration-500 ease-[var(--ease-soft)] md:h-9 md:w-9 ${open ? 'rotate-180' : ''}`}>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg>
+        <span className={`flex shrink-0 transition-transform duration-500 ease-[var(--ease-out)] ${open ? 'rotate-180' : ''}`}>
+          <CaretDown className="h-[0.6em] w-[0.6em]" weight="bold" aria-hidden="true" />
         </span>
       </button>
       <span className="listbox-backdrop" data-open={open || undefined} aria-hidden="true" onClick={() => setOpen(false)} />
@@ -73,7 +74,7 @@ export default function Select({
         aria-activedescendant={open ? `${id}-o${hi}` : undefined}
         onKeyDown={onListKey}
         data-open={open || undefined}
-        className="listbox absolute start-0 top-[calc(100%+10px)] z-30 m-0 flex min-w-full max-w-[min(92vw,420px)] list-none flex-col gap-1 rounded-[24px] p-2 text-[17px] font-normal leading-normal tracking-normal md:text-lg"
+        className="listbox absolute start-0 top-[calc(100%+10px)] z-30 m-0 flex min-w-full max-w-[min(92vw,420px)] list-none flex-col gap-1 p-1.5 text-[17px] font-normal leading-normal tracking-normal md:text-lg"
       >
         {options.map((o, i) => {
           const sel = o === value;
@@ -85,11 +86,11 @@ export default function Select({
               aria-selected={sel}
               onPointerEnter={() => setHi(i)}
               onClick={() => choose(i)}
-              className={`flex cursor-pointer items-center justify-between gap-6 whitespace-nowrap rounded-[18px] px-4 py-3 transition-colors duration-200 ${i === hi ? 'bg-sand/[0.12] text-sand' : 'text-sand/90'} ${sel ? 'font-medium text-gold' : ''}`}
+              className={`flex cursor-pointer items-center justify-between gap-8 whitespace-nowrap rounded-[2px] px-4 py-3 transition-colors duration-150 ${i === hi ? 'bg-sand/[0.08] text-sand' : 'text-sand/85'} ${sel ? 'font-semibold !text-gold' : ''}`}
               style={{ transitionDelay: open ? `${i * 18}ms` : '0ms' }}
             >
               {o}
-              {sel ? <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6A75E" strokeWidth="2"><path d="M5 12l5 5 9-10" /></svg> : null}
+              {sel ? <Check size={18} weight="bold" aria-hidden="true" /> : null}
             </li>
           );
         })}

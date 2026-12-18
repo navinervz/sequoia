@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dict } from '@/content/en';
 import { gallery, M } from '@/content/site';
 
-const ARROW = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
+import { ArrowRight } from './Icons';
+
+const ARROW = <ArrowRight size={20} aria-hidden="true" />;
 
 /**
  * Project strip. Touch: native swipe with snapping. Mouse: drag with momentum, then settle on the nearest card.
@@ -84,16 +86,16 @@ export default function Gallery({ t }: { t: Dict }) {
 
   const btn = (d: 1 | -1, disabled: boolean) => (
     <button type="button" onClick={() => nudge(d)} disabled={disabled} aria-label={d === 1 ? 'Next projects' : 'Previous projects'}
-      className="btn-soft !h-12 !w-12 !p-0 disabled:pointer-events-none disabled:opacity-40">
-      <span className={d === -1 ? 'rotate-180 rtl:rotate-0' : 'rtl:rotate-180'}>{ARROW}</span>
+      className="ctl">
+      <span className={`flex ${d === -1 ? 'rotate-180 rtl:rotate-0' : 'rtl:rotate-180'}`}>{ARROW}</span>
     </button>
   );
 
   return (
-    <section className="ground-sand relative py-20 md:py-28" aria-label={g.title}>
+    <section className="relative bg-paper py-20 md:py-28" aria-label={g.title}>
       <div className="mx-auto flex max-w-[1600px] items-end justify-between gap-6 px-5 md:px-10 lg:px-14">
-        <div data-reveal-scroll className="flex flex-col gap-3">
-          <h2 className="text-[clamp(2rem,4vw,3.4rem)] font-light leading-tight tracking-[-0.02em] rtl:tracking-normal">{g.title}</h2>
+        <div className="flex flex-col gap-3">
+          <div data-rise><h2 className="display text-[clamp(2.1rem,4.2vw,3.6rem)]">{g.title}</h2></div>
           <p className="text-base text-ink md:text-lg">{g.sub}</p>
         </div>
         <div className="hidden gap-3 md:flex">{btn(-1, ends.start)}{btn(1, ends.end)}</div>
@@ -108,20 +110,20 @@ export default function Gallery({ t }: { t: Dict }) {
         className="gallery-track no-scrollbar mt-10 flex cursor-grab snap-x snap-mandatory scroll-px-5 md:scroll-px-10 lg:scroll-px-14 gap-4 overflow-x-auto overscroll-x-contain scroll-smooth px-5 pb-4 md:gap-6 md:px-10 lg:px-14"
       >
         {gallery.map((k) => (
-          <figure key={k} className="group relative m-0 w-[78vw] max-w-[440px] shrink-0 snap-start sm:w-[46vw] lg:w-[30vw]">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[26px] shadow-[0_24px_48px_-24px_rgb(31_42_68/0.55)]">
+          <figure key={k} data-wipe className="group relative m-0 w-[80vw] max-w-[460px] shrink-0 snap-start sm:w-[46vw] lg:w-[30vw]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-sand-line">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={M(`${k}.jpg`)} alt={g.captions[k]} loading="lazy" decoding="async" draggable={false}
-                className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover transition-transform duration-[1.4s] ease-[var(--ease-soft)] group-hover:scale-[1.05]" />
+                className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover transition-transform duration-[1.4s] ease-[var(--ease-out)] group-hover:scale-[1.04]" />
             </div>
-            <figcaption className="px-2 pt-3 text-[15px] text-ink">{g.captions[k]}</figcaption>
+            <figcaption className="pt-3 text-[15px] font-medium text-navy">{g.captions[k]}</figcaption>
           </figure>
         ))}
       </div>
 
       <div className="mx-auto mt-6 max-w-[1600px] px-5 md:px-10 lg:px-14">
-        <div className="neu-in relative h-1.5 overflow-hidden rounded-full">
-          <div className="absolute inset-y-0 start-0 w-1/4 rounded-full bg-[linear-gradient(90deg,#1f2a44,#2b3a5e)] transition-transform duration-200"
+        <div className="relative h-px bg-sand-line">
+          <div className="absolute -top-px start-0 h-[3px] w-1/4 bg-navy transition-transform duration-200"
             style={{ transform: `translateX(${(rtl ? -1 : 1) * progress * 300}%)` }} />
         </div>
       </div>

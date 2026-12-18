@@ -7,7 +7,7 @@ export default async function Privacy({ params }: { params: Promise<{ locale: st
   return (
     <main className="mx-auto max-w-[760px] px-5 py-20 text-[17px] leading-relaxed text-ink md:py-28">
       <a href="../" className="text-sm underline underline-offset-4">{site.name}</a>
-      <h1 className="mt-6 text-4xl font-light text-navy">{t.footer.privacy}</h1>
+      <h1 className="display mt-6 text-4xl text-navy">{t.footer.privacy}</h1>
       {/* [REVIEW WITH A BC LAWYER BEFORE LAUNCH] Draft aligned with BC PIPA. */}
       <div className="mt-8 flex flex-col gap-5" dir="ltr">
         <p>{site.legalName} collects the details you send through this website (name, phone or email, city, project type, any photos or plans, and how you found us) to answer your request and prepare a quote.</p>

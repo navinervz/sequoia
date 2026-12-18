@@ -61,11 +61,13 @@ export default function Home({ t }: { t: Dict }) {
     };
     document.addEventListener('click', onClick);
     const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>('[data-reveal-scroll]').forEach((el) => {
-        gsap.fromTo(el, { autoAlpha: 0, y: 40, filter: 'blur(6px)' }, {
-          autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.1, ease: 'expo.out',
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-        });
+      // Headings rise out of their own line box; photos and quotes are uncovered top to bottom.
+      gsap.utils.toArray<HTMLElement>('[data-rise]').forEach((el) => {
+        gsap.to(el.children, { y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06, scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+      });
+      ScrollTrigger.batch('[data-wipe]', {
+        start: 'top 92%', once: true,
+        onEnter: (els) => gsap.to(els, { clipPath: 'inset(0 0 0% 0)', duration: 1.2, ease: 'expo.out', stagger: 0.09 }),
       });
     });
     return () => { document.removeEventListener('click', onClick); ctx.revert(); gsap.ticker.remove(tick); lenis.destroy(); };
@@ -73,7 +75,7 @@ export default function Home({ t }: { t: Dict }) {
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-navy focus:px-5 focus:py-3 focus:text-sand">{t.nav.skip}</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-[2px] focus:bg-navy focus:px-5 focus:py-3 focus:text-sand">{t.nav.skip}</a>
       <Hero t={t} active={active} onActive={setActive} />
       <main id="main">
         <Compare t={t} audience={audience} />
@@ -84,10 +86,6 @@ export default function Home({ t }: { t: Dict }) {
       <Footer t={t} />
       <Chat t={t} audience={active ?? audience} show={reached || active !== null} />
       <MobileBar t={t} audience={active ?? audience} show={reached || active !== null} />
-      <svg className="grain" aria-hidden="true" width="100%" height="100%">
-        <filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} stitchTiles="stitch" /><feColorMatrix values="0 0 0 0 0.12 0 0 0 0 0.16 0 0 0 0 0.27 0 0 0 1 0" /></filter>
-        <rect width="100%" height="100%" filter="url(#grainF)" />
-      </svg>
     </>
   );
 }
